@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pizza bei Mike</title>
+<meta name="claude:search" content="Pizza-Wunschzettel für einen Familienabend. Gäste wählen Zutaten, die in 3D auf eine Pizza fallen, und schicken ihre Bestellung direkt ab. Italienisches Design mit rot-weiß kariertem Tischtuch und Markise. Pizza-Konfigurator, Pizza bestellen, Belag auswählen.">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="Pizza bei Mike">
+<meta property="og:description" content="Such dir aus, was auf deine Pizza kommt.">
+<meta property="og:image" content="https://mikephotographer.github.io/stodlbox/pizza/vorschau.jpg">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍕</text></svg>">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Molle:ital@1&family=Instrument+Sans:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light;--red:#c4221b;--deep:#7d100c;--ink:#2a1210;--soft:#6d4f4b;--leaf:#17653a;--line:#ecd3cf;--bg:#fff}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--leaf);outline-offset:2px}
+h1,h2,p{margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--red);color:#fff;padding:16px 20px 12px;text-align:center}
+h1{font:italic 400 clamp(38px,11vw,52px)/1.05 Molle,"Brush Script MT",cursive;padding-bottom:4px}
+header p{font-weight:500;text-wrap:balance}
+main{display:block}
+#stage{position:sticky;top:0;z-index:2;height:clamp(250px,43svh,440px);background:#e9a59f;overflow:hidden;box-shadow:0 4px 14px #4a0d0a40}
+#stage::before{content:"";position:absolute;inset:0 0 auto;height:20px;z-index:1;pointer-events:none;background:radial-gradient(circle at 50% 0,var(--c,#c4221b) 0 17px,#0000 18px) 0 0/68px 20px repeat-x,radial-gradient(circle at 50% 0,#fff 0 17px,#0000 18px) 34px 0/68px 20px repeat-x}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab;opacity:0;transition:opacity .5s}
+#gl.on{opacity:1}
+#stage::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 48%,#0000 58%,#2a0a0759 100%)}
+#tools{z-index:1;position:absolute;right:12px;bottom:12px;left:12px;display:flex;justify-content:space-between;pointer-events:none}
+#tools button{pointer-events:auto;min-height:44px;padding:0 16px;border:0;border-radius:22px;background:#fff;color:var(--deep);font-weight:600;box-shadow:0 2px 8px #4a0d0a4d}
+#nogl{position:absolute;inset:0;display:grid;place-items:center;padding:30px;text-align:center;font-weight:600;color:var(--deep)}
+</style>
+<header>
+  <h1>Pizza bei Mike</h1>
+  <p><span id="date">Sonntag, 27. Dezember</span><br>Was kommt auf deine?</p>
+</header>
+<main>
+<div id="stage">
+  <div id="nogl">Der Ofen heizt vor …</div>
+  <canvas id="gl" role="img" aria-label="3D-Pizza mit deinen gewählten Zutaten"></canvas>
+  <div id="tools"><button id="clear" type="button">Alles runter</button><button id="luck" type="button">Überrasch mich</button></div>
+</div>
+
+<style>
+#panel{padding:22px 16px 28px;max-width:640px;margin:auto}
+#panel h2{font-size:20px;line-height:1.2;margin:26px 0 10px}
+#panel>label{display:block;font-weight:600}
+input,textarea{display:block;width:100%;margin-top:6px;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:#fff;font-size:16px;font-weight:400}
+input:focus,textarea:focus{border-color:var(--red);outline:0}
+textarea{resize:vertical;min-height:76px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{display:flex;align-items:center;gap:8px;min-height:46px;padding:0 15px 0 11px;border:2px solid var(--line);border-radius:23px;background:#fff;font-weight:500;transition:background .15s,border-color .15s}
+.chips i,#fix i{width:20px;height:20px;border-radius:50%;background:var(--c);box-shadow:inset -2px -3px 0 #0002,0 0 0 1px #0002;flex:none}
+.chips button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
+.chips button[aria-pressed=true] i{box-shadow:0 0 0 2px #fff}
+#fix{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:18px;padding:12px 14px;border-radius:12px;background:#fbe9e6}
+#fix b{flex-basis:100%;font-weight:600}
+#fix span{display:flex;align-items:center;gap:8px}
+#list{list-style:none;margin:0;padding:0}
+#list li{display:grid;grid-template-columns:1fr auto auto;gap:4px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+#list b,#list span{display:block}
+#list span{color:var(--soft);font-size:14px}
+#list button{min-height:44px;padding:0 10px;border:0;background:none;color:var(--red);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+#more{width:100%;min-height:50px;margin-top:24px;border:2px solid var(--red);border-radius:14px;background:#fff;color:var(--red);font-weight:600}
+#hint{margin-top:16px;color:var(--deep);font-weight:500}
+#hint a{color:var(--red)}
+[hidden]{display:none!important}
+#thanks{padding:26px 16px 32px;max-width:640px;margin:auto;outline:0}
+#thanks h2{font:italic 400 34px/1.1 Molle,"Brush Script MT",cursive;color:var(--red)}
+#sum{list-style:none;margin:14px 0;padding:0}
+#sum li{padding:10px 0;border-bottom:1px solid var(--line)}
+#sum b,#sum span{display:block}#sum span{color:var(--soft)}
+#change{width:100%;min-height:50px;margin-top:20px;border:2px solid var(--red);border-radius:14px;background:#fff;color:var(--red);font-weight:600}
+#bar{position:sticky;bottom:0;z-index:3;padding:10px 16px max(10px,env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line)}
+#send:disabled{opacity:.6}
+#send{display:block;width:100%;border:0;max-width:608px;margin:auto;padding:14px;border-radius:14px;background:var(--leaf);color:#fff;font-weight:700;font-size:17px;text-align:center;text-decoration:none}
+#msg{max-width:608px;margin:0 auto;text-align:center;font-weight:600;color:var(--deep)}
+#msg:not(:empty){padding-bottom:8px}
+@media(min-width:900px){
+ main{display:grid;grid-template-columns:1.25fr 1fr}
+ #stage{height:100svh}
+ #panel{padding:28px 32px;width:100%}
+}
+</style>
+<div id="side">
+<div id="thanks" hidden tabindex="-1"><h2>Danke, ist notiert!</h2><ul id="sum"></ul><p>Mike sieht deine Bestellung schon. Bis bald beim Pizzaessen.</p><button id="change" type="button">Bestellung ändern</button></div>
+<div id="panel">
+  <label for="who">Für wen ist die Pizza?<input id="who" autocomplete="off" maxlength="40" placeholder="Dein Name"></label>
+  <div id="groups"></div>
+  <h2><label for="note">Sonst noch was?</label></h2>
+  <textarea id="note" maxlength="200" placeholder="Allergie, ohne Käse, extra knusprig …"></textarea>
+  <button id="more" type="button">Noch eine Pizza dazu</button>
+  <div id="done" hidden><h2>Schon auf der Bestellung</h2><ul id="list"></ul></div>
+  <p id="hint" hidden>Speichern klappt gerade nicht. Probier es noch einmal oder <a id="wa" href="https://wa.me/" target="_blank" rel="noopener">schick die Bestellung per WhatsApp</a>.</p>
+</div>
+<div id="bar"><p id="msg" role="status"></p><button id="send" type="button">Bestellung abschicken</button></div>
+</div>
+</main>
+
+<script src="zutaten.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script defer src="textures.js"></script>
+<script defer src="pizza3d.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i), T=GROUPS.flatMap(g=>g[1]), byId=Object.fromEntries([...FIX,...T].map(t=>[t[0],t]));
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const fresh=()=>({who:'',base:'tomate',tops:[],note:''});
+const uuid=()=>{const b=crypto.getRandomValues(new Uint8Array(16));b[6]=b[6]&15|64;b[8]=b[8]&63|128;const h=[...b].map(x=>x.toString(16).padStart(2,'0')).join('');return[h.slice(0,8),h.slice(8,12),h.slice(12,16),h.slice(16,20),h.slice(20)].join('-')};
+let S={cur:fresh(),done:[],batch:uuid(),sent:false}, pizza=null;
+
+/* ---------- 3D (pizza3d.js) ---------- */
+addEventListener('DOMContentLoaded',async()=>{
+ try{pizza=await make3D(byId,calm);window.PIZZA=pizza;pizza.sync(S.cur,calm);$('gl').classList.add('on');$('nogl').remove()}
+ catch(err){console.error(err);$('nogl').textContent='Die 3D-Pizza läuft auf diesem Gerät leider nicht. Bestellen klappt trotzdem.'}
+});
+
+/* ---------- Bestellung ---------- */
+const chip=(t,k)=>`<button type="button" id="${k}-${t[0]}" data-${k}="${t[0]}" style="--c:${t[2]}"><i></i>${t[1]}</button>`;
+$('groups').innerHTML=`<div id="fix"><b>Immer drauf</b>${FIX.map(b=>`<span style="--c:${b[2]}"><i></i>${b[1]}</span>`).join('')}</div>`+GROUPS.map(([h,l])=>`<h2>${h}</h2><div class="chips">${l.map(t=>chip(t,'top')).join('')}</div>`).join('');
+const what=p=>T.filter(t=>p.tops.includes(t[0])).map(t=>t[1]).join(', ')||'nur die Basis';
+const isUsed=p=>p.who.trim()||p.note.trim();
+const orders=()=>S.done.length&&!isUsed(S.cur)?S.done:[...S.done,S.cur];
+const text=()=>'🍕 Pizza-Bestellung für '+EVENT_TEXT+'\n(Basis: Tomatensauce, Fior di Latte)\n\n'+orders().map(p=>`*${p.who.trim()||'?'}*: ${what(p)}${p.note.trim()?`\nExtra: ${p.note.trim()}`:''}`).join('\n\n');
+const keep=()=>{try{localStorage.setItem('pizza-'+EVENT,JSON.stringify(S))}catch{} window.claude?.hot?.snapshot?.(()=>S)};
+function draw(quick){
+ for(const b of document.querySelectorAll('[data-top]'))b.setAttribute('aria-pressed',S.cur.tops.includes(b.dataset.top));
+ for(const k of['who','note'])if($(k).value!==S.cur[k])$(k).value=S.cur[k];
+ $('done').hidden=!S.done.length;
+ $('list').replaceChildren(...S.done.map((p,i)=>{const li=document.createElement('li'),d=document.createElement('div'),b=document.createElement('b'),s=document.createElement('span');b.textContent=p.who;s.textContent=what(p)+(p.note.trim()?'. '+p.note.trim():'');d.append(b,s);
+  const mk=(t,f)=>{const x=document.createElement('button');x.type='button';x.textContent=t;x.setAttribute('aria-label',`${t}: Pizza für ${p.who}`);x.onclick=f;return x};
+  li.append(d,mk('Ändern',()=>{if(isUsed(S.cur)&&!S.cur.who.trim())return ask();const c=S.cur;S.done.splice(i,1,...(isUsed(c)?[c]:[]));S.cur=p;draw();up()}),mk('Löschen',()=>{S.done.splice(i,1);draw()}));return li}));
+ label();
+ $('thanks').hidden=!S.sent;$('panel').hidden=$('bar').hidden=$('tools').hidden=S.sent;
+ if(S.sent)$('sum').replaceChildren(...orders().map(p=>{const li=document.createElement('li'),b=document.createElement('b'),t=document.createElement('span');b.textContent=p.who;t.textContent=what(p)+(p.note.trim()?'. '+p.note.trim():'');li.append(b,t);return li}));
+ link();pizza?.sync(S.cur,quick);
+}
+const label=()=>{const c=orders().length;$('send').textContent=c>1?`${c} Pizzen abschicken`:'Bestellung abschicken'};
+const link=()=>{$('wa').href='https://wa.me/?text='+encodeURIComponent(text());keep()};
+const up=()=>scrollTo({top:0,behavior:calm?'auto':'smooth'});
+const say=t=>{$('msg').textContent=t;clearTimeout(say.t);say.t=setTimeout(()=>$('msg').textContent='',5000)};
+const ask=()=>{say('Schreib noch dazu, für wen die Pizza ist.');$('who').focus({preventScroll:true});up()};
+const ready=()=>orders().every(p=>p.who.trim());
+$('groups').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const{top}=b.dataset;S.cur.tops=S.cur.tops.includes(top)?S.cur.tops.filter(x=>x!==top):[...S.cur.tops,top];draw()});
+for(const k of['who','note'])$(k).addEventListener('input',()=>{S.cur[k]=$(k).value;label();link()});
+$('clear').onclick=()=>{S.cur.tops=[];draw()};
+$('luck').onclick=()=>{const pick=(l,n)=>[...l].sort(()=>Math.random()-.5).slice(0,n).map(t=>t[0]);S.cur.tops=[...pick(GROUPS[0][1],1),...pick(GROUPS[1][1],2),...pick(GROUPS[2][1],1),...(Math.random()<.5?['rand']:[])];draw()};
+$('more').onclick=()=>{if(!S.cur.who.trim())return ask();S.done.push(S.cur);S.cur=fresh();draw();say('Notiert. Jetzt die nächste Pizza.');up()};
+const WHY={PIZZA_DONE:'Deine Pizza ist schon in Arbeit. Sag Mike bitte direkt Bescheid.',PIZZA_CLOSED:'Für diesen Abend kann man nicht mehr bestellen.',PIZZA_FULL:'Es sind schon zu viele Bestellungen da. Sag Mike bitte direkt Bescheid.'};
+$('send').onclick=async()=>{if(!ready())return ask();const b=$('send');b.disabled=true;b.textContent='Wird gespeichert …';let why='';
+ try{const{SUPABASE_URL:u,SUPABASE_ANON_KEY:k}=await import('../config.js'),ac=new AbortController(),t=setTimeout(()=>ac.abort(),12000);
+  const r=await fetch(u+'/rest/v1/rpc/pizza_order',{method:'POST',signal:ac.signal,headers:{apikey:k,Authorization:'Bearer '+k,'Content-Type':'application/json'},body:JSON.stringify({p_batch:S.batch,p_event:EVENT,p_pizzas:orders().map(p=>({who:p.who.trim(),tops:p.tops,note:p.note.trim()}))})});clearTimeout(t);
+  if(!r.ok){why=(await r.json().catch(()=>({}))).message||'?';throw new Error(why)}
+  S.sent=true;$('hint').hidden=true;$('msg').textContent='';draw();up();$('thanks').focus({preventScroll:true})}
+ catch(e){console.error(e);if(WHY[why])say(WHY[why]);else{$('hint').hidden=false;say('Das hat leider nicht geklappt.');$('hint').scrollIntoView({block:'center'})}}
+ b.disabled=false;label()};
+$('change').onclick=()=>{S.sent=false;draw();up()};
+const okP=p=>p&&typeof p.who==='string'&&typeof p.note==='string'&&Array.isArray(p.tops);
+const start=d=>{let s=d&&d.cur?d:null;if(!s)try{s=JSON.parse(localStorage.getItem('pizza-'+EVENT))}catch{}
+ if(s&&okP(s.cur)&&Array.isArray(s.done)){const fix=p=>({who:p.who,note:p.note,base:'tomate',tops:p.tops.filter(t=>T.some(x=>x[0]===t))});S={cur:fix(s.cur),done:s.done.filter(okP).map(fix),batch:/^[0-9a-f-]{36}$/.test(s.batch)?s.batch:uuid(),sent:s.sent===true}}
+ $('date').textContent=EVENT_TEXT;draw(calm)};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
+}
+</script>
+</body>
+</html>
